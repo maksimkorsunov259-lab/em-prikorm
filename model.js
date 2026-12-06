@@ -33,12 +33,12 @@ const PrikormModel=(()=>{
  function foodStatus(p,f){
   const rows=p.meals.filter(m=>m.kind==='eaten'&&m.foodIds.includes(f.id));
   if(p.doctorFoods.some(d=>d.foodId===f.id&&d.status==='avoid'))return {label:'Ограничение из плана врача',tone:'red',symbol:'!'};
-  if(unresolvedFoodSymptoms(p,f.id).length)return {label:'Есть связанные симптомы · причину уточняют',tone:'red',symbol:'!'};
-  if(f.allergens.includes('egg')&&p.risks.eggAllergy==='yes'||f.allergens.includes('milk')&&p.risks.milkAllergy==='yes'||f.allergens.includes('peanut')&&p.risks.peanutAllergy==='yes')return {label:'В профиле указана аллергия · нужен план врача',tone:'red',symbol:'!'};
-  if(!rows.length)return {label:p.meals.some(m=>m.foodIds.includes(f.id))?'Предлагали · употребление не отмечено':'Употребление не записано',tone:'neutral',symbol:'·'};
+  if(unresolvedFoodSymptoms(p,f.id).length)return {label:'Есть связанные симптомы, причину уточняют',tone:'red',symbol:'!'};
+  if(f.allergens.includes('egg')&&p.risks.eggAllergy==='yes'||f.allergens.includes('milk')&&p.risks.milkAllergy==='yes'||f.allergens.includes('peanut')&&p.risks.peanutAllergy==='yes')return {label:'В профиле указана аллергия, нужен план врача',tone:'red',symbol:'!'};
+  if(!rows.length)return {label:p.meals.some(m=>m.foodIds.includes(f.id))?'Предлагали, употребление не отмечено':'Употребление не записано',tone:'neutral',symbol:'·'};
   if(rows.some(m=>m.result!=='none'))return {label:'Наблюдение / результат не уточнён',tone:'orange',symbol:'◌'};
-  if(relatedSymptoms(p,f.id).length)return {label:'Ел · связь прежних симптомов с продуктом исключена врачом',tone:'green',symbol:'✓'};
-  return {label:'Ел · по записям без симптомов',tone:'green',symbol:'✓'};
+  if(relatedSymptoms(p,f.id).length)return {label:'Ел. Связь прежних симптомов с продуктом исключена врачом',tone:'green',symbol:'✓'};
+  return {label:'Ел без отмеченных симптомов',tone:'green',symbol:'✓'};
  }
  function validate(v){safeTree(v);if(!obj(v)||v.app!=='em-prikorm'||v.schemaVersion!==1)fail();array(v.patients,100);if(!v.patients.length)fail();unique(v.patients);id(v.activePatientId);if(!v.patients.some(p=>p.id===v.activePatientId))fail();
   for(const p of v.patients){str(p.name,80);if(!p.name.trim())fail();date(p.dob,true);iso(p.createdAt);if(!obj(p.risks)||!obj(p.ready))fail();riskKeys.forEach(k=>{if(['milkAllergy','peanutAllergy'].includes(k)&&!Object.hasOwn(p.risks,k))return;one(p.risks[k],['unknown','no','yes']);});readyKeys.forEach(k=>bool(p.ready[k]));bool(p.observationMode);str(p.plan,3000);str(p.questions,2000);array(p.meals,20000);array(p.symptoms,20000);array(p.doctorFoods,knownFoods.size);unique(p.meals);unique(p.symptoms);unique(p.doctorFoods,'foodId');

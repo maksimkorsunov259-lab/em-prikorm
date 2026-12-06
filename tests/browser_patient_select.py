@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  page.on('dialog',dialog);page.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/'+APP+'/'));page.wait_for_function('!loading&&!pendingWrites')
  page.evaluate("""egg=>{const model=egg?EggModel:PrikormModel,a=collection.patients[0],b=model.patient('Миша <тест>','2020-10-01');a.name='Первый пациент';a.dob='2021-01-02';if(egg){a.reportQuestion='Вопрос первого';b.reportQuestion='Вопрос второго';}else{a.questions='Вопрос первого';b.questions='Вопрос второго';a.plan='План первого';b.plan='План второго';}collection.patients.push(b);render('today');}""",EGG);page.wait_for_function('!pendingWrites')
  ids=page.locator('#patient-select option').evaluate_all('(els)=>els.map(e=>e.value)');select=page.locator('#patient-select');assert len(ids)==2
- expect(select.locator('option').nth(1)).to_have_text('Миша <тест> · 1 октября 2020 г.');assert page.locator('#patient-select тест').count()==0
+ expect(select.locator('option').nth(1)).to_have_text('Миша <тест>, 1 октября 2020 г.');assert page.locator('#patient-select тест').count()==0
  for width in [320,390,1440]:
   page.set_viewport_size({'width':width,'height':844});page.evaluate('scrollTo(0,700)');select.select_option(ids[1]);page.wait_for_function('(id)=>collection.activePatientId===id&&!pendingWrites',arg=ids[1]);assert page.evaluate(current+'.'+('reportQuestion' if EGG else 'questions'))=='Вопрос второго';assert not page.evaluate('document.documentElement.scrollWidth>innerWidth');select.select_option(ids[0]);page.wait_for_function('(id)=>collection.activePatientId===id&&!pendingWrites',arg=ids[0])
  # Cancel leaves the selected patient and the draft unchanged.
