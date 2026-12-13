@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SPEC=CLINICAL_SPEC, VERSION='1.0.41';let TODAY=PrikormModel.localDate();
+const SPEC=CLINICAL_SPEC, VERSION='1.0.42';let TODAY=PrikormModel.localDate();
 const rules=new Map(SPEC.rules.map(r=>[r.id,r]));
 const foods=FOOD_CATALOG;
 const availableFoods=foods.filter(f=>!f.retired);
@@ -192,7 +192,7 @@ function bind(){
  $('#include-photos')?.addEventListener('change',e=>{photoInclude=e.target.checked;$('#report-body').innerHTML=reportBody();});
 }
 function readImage(file){return new Promise((resolve,reject)=>{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024){reject(new Error('Выберите PNG, JPEG или WebP размером до 8 МБ.'));return;}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>resolve(r.result);img.onerror=()=>reject(new Error('Не удалось открыть изображение.'));img.src=r.result;};r.onerror=()=>reject(new Error('Не удалось прочитать файл.'));r.readAsDataURL(file);});}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const nav=b.dataset.go||b.dataset.food||b.dataset.patient!==undefined||b.dataset.editMeal||b.dataset.editSymptom||b.dataset.recordFood||['new-meal','new-symptom','add-patient','iron-foods'].includes(b.dataset.action);if(dirty&&nav&&b.dataset.go!=='help'&&!confirm('Форма ещё не сохранена. Перейти без сохранения?'))return;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const nav=b.dataset.go||b.dataset.food||b.dataset.patient!==undefined||b.dataset.editMeal||b.dataset.editSymptom||b.dataset.recordFood||['new-meal','new-symptom','add-patient','iron-foods'].includes(b.dataset.action);if(dirty&&nav&&!['help','patients'].includes(b.dataset.go)&&!confirm('Форма ещё не сохранена. Перейти без сохранения?'))return;
  if(b.dataset.go){returnRequested=b.hasAttribute('data-back');render(b.dataset.go);return;}if(b.dataset.food){foodOrigin=view==='allergens'?'allergens':'foods';selectedFood=b.dataset.food;render('food');return;}if(b.dataset.filter){catalogFilter=b.dataset.filter;render('foods');return;}if(b.dataset.recordFood){preselectedFood=b.dataset.recordFood;editing=null;render('meal');return;}if(b.dataset.editMeal){editing=b.dataset.editMeal;render('meal');return;}if(b.dataset.editSymptom){editing=b.dataset.editSymptom;render('symptom');return;}if(b.dataset.patient!==undefined){selectPatient(profiles[Number(b.dataset.patient)]?.id);return;}
  switch(b.dataset.action){case 'choking-help':showChokingHelp();break;case 'new-meal':editing=null;preselectedFood=null;render('meal');break;case 'new-symptom':editing=null;render('symptom');break;case 'add-patient':render('newPatient');break;case 'iron-foods':catalogFilter='iron';catalogGroup='all';search='';render('foods');break;case 'remove-photo':photoLoadId++;photoReading=false;photoDraft=null;$('#photo-preview').replaceChildren();break;case 'close-triage':$('#triage-dialog').close();break;case 'print-report':window.print();break;}
 
