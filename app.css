@@ -65,3 +65,5 @@ body{background:#f8f5ed}.layout{display:block;max-width:600px;padding:20px 12px;
 .choking-files a {padding:8px 0}
 .choking-unconscious {scroll-margin-top:72px}
 .calendar-key{display:flex;flex-wrap:wrap;gap:.25em 1em}.calendar-key span{display:inline-block}
+
+.patient-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.patient-card-actions>button{min-width:0;max-width:100%;white-space:normal}.patient-card-actions>.danger-link{color:#912c38}
