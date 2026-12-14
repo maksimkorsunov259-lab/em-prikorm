@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SPEC=CLINICAL_SPEC, VERSION='1.0.47';let TODAY=PrikormModel.localDate();
+const SPEC=CLINICAL_SPEC, VERSION='1.0.48';let TODAY=PrikormModel.localDate();
 const rules=new Map(SPEC.rules.map(r=>[r.id,r]));
 const foods=FOOD_CATALOG;
 const availableFoods=foods.filter(f=>!f.retired);
@@ -110,7 +110,7 @@ screens.diary=()=>{
  </div>
  <section class="family-calendar"><div class="family-calendar-head"><h3>Последние 7 дней</h3><button type="button" data-all-entries aria-controls="diary-entries">Все записи</button></div><div class="family-calendar-week">${Array.from({length:7},(_,i)=>{const d=before(6-i),s=dayState(d);return FamilyCalendar.dayButton(d, selectedDay, s, dayNames[s]);}).join('')}</div><p class="family-calendar-key"><span>✓ запись без симптомов</span><span>! симптомы</span><span>◌ наблюдение / неизвестно</span><span>— без приёма</span><span>· нет записи</span></p><p id="day-detail" class="family-calendar-detail" aria-live="polite">${FamilyCalendar.detailDate(selectedDay)}: ${dayNames[dayState(selectedDay)]}</p></section>
  <section class="card"><div class="row"><h3>Разнообразие недели</h3><span class="pill neutral">Без обязательной нормы</span></div><div class="group-tags">${['Овощи','Фрукты и ягоды','Крупы, хлеб и клубнеплоды','Мясо','Рыба','Бобовые','Яйца','Молочные продукты'].map(g=>`<span class="group-tag ${groups.has(g)?'present':''}">${groups.has(g)?'✓ ':''}${g}</span>`).join('')}</div><p class="small" style="margin-top:12px">Показаны только записи об употреблении. Пустая группа не означает дефицит или отсутствие продукта в рационе.</p><button class="link" data-go="nutrition">Источники железа и аппетит</button></section>
- <section class="card"><div class="row"><h3>Недавно в дневнике</h3><button class="link" data-go="allergens">Аллергены</button></div>${recent.length?[...new Set(recent.flatMap(m=>m.foodIds))].slice(0,3).map(id=>foodRow(food(id))).join(''):'<p class="muted" style="margin-top:12px">Пока нет записей об употреблении.</p>'}</section>
+ <section class="card"><h3>Недавно в дневнике</h3>${recent.length?[...new Set(recent.flatMap(m=>m.foodIds))].slice(0,3).map(id=>foodRow(food(id))).join(''):'<p class="muted" style="margin-top:12px">Пока нет записей об употреблении.</p>'}</section>
  <button class="primary wide" data-go="report">Подготовить отчёт для врача</button>
  <section id="diary-entries" aria-labelledby="diary-entries-title">
   <h2 id="diary-entries-title" tabindex="-1">Все записи</h2>

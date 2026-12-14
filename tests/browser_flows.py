@@ -30,6 +30,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  assert p.locator('#screen [data-go=readiness], #screen .hero, #screen .mini, #screen .repeat-foods').count()==0
  assert p.locator('#screen .group-tags').count()==1
  assert p.locator('#screen').get_by_text('Недавно в дневнике',exact=True).count()==1
+ assert p.get_by_role('button',name='Аллергены',exact=True).count()==1
  days=p.locator('.family-calendar-day')
  assert days.count()==7 and days.last.get_attribute('data-status')=='symptom'
  days.nth(5).click()
@@ -68,7 +69,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
    assert p.evaluate('''Array.from(document.querySelectorAll("[data-go]")).every(b=>Object.hasOwn(screens,b.dataset.go)||["patients","patients-return"].includes(b.dataset.go))'''),(width,view)
    assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(width,view)
    assert p.locator('#author-slot img').count()==2
- go(p,'foods');assert p.locator('.food-row').count()==188;go(p,'allergens');assert p.locator('.allergen-group').count()==13
+ go(p,'foods');assert p.locator('.food-row').count()==188
+ p.locator('.nav').get_by_role('button',name='Аллергены',exact=True).click();assert p.locator('.allergen-group').count()==13
  # Readiness and entire app shell survive offline reload, including catalogue.
  p.evaluate('dirty=false');p.wait_for_function('offlineReady');c.set_offline(True);p.reload();saved(p);go(p,'foods');p.wait_for_function('Array.from(document.querySelectorAll(".food-art")).every(i=>i.complete&&i.naturalWidth>0)');assert p.locator('.food-row').count()==188
  c.set_offline(False)
