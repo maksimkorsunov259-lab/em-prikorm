@@ -32,12 +32,12 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  p.evaluate("render('nutrition')");text=p.locator('#screen').inner_text();assert 'Responsive feeding' not in text;assert 'Кормление с вниманием к сигналам ребёнка' in text;assert 'необходимость обследования на дефицит железа' in text
  p.evaluate("render('safe')");text=p.locator('#screen').inner_text();assert 'Нежелательные и запрещённые продукты' in text and 'Автор приложения советует отложить грибы' in text and 'не обязательный пункт меню' in text
  p.evaluate("render('observation')");text=p.locator('#screen').inner_text();assert 'многодневных пауз' in text and '3–5 дней' in text and 'В практике автора приложения' not in text
- p.evaluate("render('today')");assert p.locator('.hero [data-app-icon]').count()==0;assert p.locator('.app-logo').count()==1
+ p.evaluate("render('diary')");assert p.locator('#screen .hero').count()==0;assert p.locator('.app-logo').count()==1
  p.evaluate("render('readiness')");p.locator('#choking-help summary').click();assert 'Раздел дополнится видео об оказании помощи от автора приложения.' in p.locator('#choking-help').inner_text();assert p.locator('#choking-help a[href="tel:112"]').count()==1
  # Author block is consistent across screens and adapts to narrow phones.
  for width in [320,390,768,1440]:
   p.set_viewport_size({'width':width,'height':900})
-  for screen in ['today','profile','allergens','safe','nutrition','observation','report']:
+  for screen in ['diary','profile','allergens','safe','nutrition','observation','report']:
    p.evaluate('(s)=>render(s)',screen);assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(width,screen);assert p.locator('#author-slot .em-author-qr img').bounding_box()['width']==(94 if width<=380 else 112)
  p.locator('#author-slot').screenshot(path=str(Path(tmp)/'author-desktop.png'))
  assert not errors,errors;c.close();b.close()

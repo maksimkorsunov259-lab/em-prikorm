@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  context.set_offline(True);check.click();expect(page.locator('#update-check-status')).to_contain_text('Нет подключения');expect(check).to_be_enabled();context.set_offline(False)
  # A fetch failure must be reported, not presented as an up-to-date app.
  Quiet.fail_worker=True;check.click();page.wait_for_function('!updateChecking');assert 'Готового обновления нет' not in page.locator('#update-check-status').inner_text();expect(check).to_be_enabled();Quiet.fail_worker=False
- page.evaluate("p.name='Пациент после восстановления';render('today')");page.wait_for_function('!pendingWrites');saved=page.evaluate('JSON.stringify(collection)')
+ page.evaluate("p.name='Пациент после восстановления';render('diary')");page.wait_for_function('!pendingWrites');saved=page.evaluate('JSON.stringify(collection)')
  # Publish a new build while this tab is still using its old worker.
  file=app/'app.js';file.write_text(re.sub(r"VERSION='[^']+'","VERSION='recovery-test'",file.read_text(),count=1));build(app)
  page.goto(url+'update.html');page.wait_for_function('!document.getElementById("check").disabled');expect(page.locator('#status')).to_contain_text('Обновление загружено');expect(page.locator('#activate')).to_be_disabled();page.locator('#saved').check();expect(page.locator('#activate')).to_be_enabled()

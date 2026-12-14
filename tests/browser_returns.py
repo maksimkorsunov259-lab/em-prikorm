@@ -14,13 +14,13 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  def back(target,label):
   button=p.locator('#screen button.back').first;expect(button).to_contain_text(label);assert button.get_attribute('data-go')==target;button.click();assert p.evaluate('view')==target
  guide='readiness' if APP=='em-prikorm' else 'guide'
- render('today');render(guide);back('today','Сегодня')
+ render('diary');render(guide);back('diary','Дневник')
  render('more');p.locator('#screen [data-go="'+guide+'"]').click();back('more','Памятка')
  if APP=='em-prikorm':
   render('foods');p.locator('#screen [data-food]').first.click();back('foods','Продукты')
-  render('today');p.evaluate("selectedFood='egg';render('food')");back('today','Сегодня')
+  render('diary');p.evaluate("selectedFood='egg';render('food')");back('diary','Дневник')
   render('diary');p.locator('#screen [data-go=report]').click();back('diary','Дневник')
-  render('today');p.locator('[data-action=choking-help]').first.click();expect(p.locator('#triage-dialog [data-action=close-triage]')).to_have_text('← Сегодня');p.locator('[data-action=close-triage]').click()
+  render('diary');p.locator('[data-action=choking-help]').first.click();expect(p.locator('#triage-dialog [data-action=close-triage]')).to_have_text('← Дневник');p.locator('[data-action=close-triage]').click()
  else:
   render('more');p.locator('#screen [data-go=recipes]').click();p.locator('#screen [data-recipe]').first.click();back('recipes','Рецепты и продукты');back('more','Памятка')
   render('today');render('recipe');back('today','Сегодня')
@@ -32,5 +32,5 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   for overlay,trigger in [('family-about','about'),('family-help','help')]:
    p.locator('[data-go="'+trigger+'"]').first.click();dialog=p.locator('#'+overlay);expect(dialog).to_be_visible();expect(dialog.locator('[data-family-about-close]')).to_have_text('← Профиль');assert not dialog.evaluate('d=>d.scrollWidth>d.clientWidth');dialog.locator('[data-family-about-close]').click();expect(field).to_have_value('Черновик')
  accept[0]=True;back('diary','Дневник')
- p.wait_for_function('!pendingWrites');p.evaluate('navigator.serviceWorker.ready');p.reload();p.wait_for_function('!loading');c.set_offline(True);p.reload();p.wait_for_function('!loading');render('today');render(guide);back('today','Сегодня');assert not errors,errors;c.close()
+ p.wait_for_function('!pendingWrites');p.evaluate('navigator.serviceWorker.ready');p.reload();p.wait_for_function('!loading');c.set_offline(True);p.reload();p.wait_for_function('!loading');render('diary');render(guide);back('diary','Дневник');assert not errors,errors;c.close()
 print('PASS:',APP,'contextual and nested returns, concise captions, unsaved-form guard, overlay drafts, responsive/offline.')

@@ -36,7 +36,7 @@ body{background:#f8f5ed}.layout{display:block;max-width:600px;padding:20px 12px;
 #triage-dialog.choking-help .modal-actions{position:sticky;top:-20px;z-index:1;display:flex;justify-content:flex-end;margin:0;padding-bottom:16px;background:var(--paper)}
 #triage-dialog.choking-help .modal-actions button{font:600 16px/1.5 system-ui,sans-serif;padding:9px 13px;border-radius:12px;min-height:44px}
 #triage-dialog.choking-help h2{font:700 25px/1.2 system-ui,sans-serif;letter-spacing:-.7px;margin:0 0 16px;overflow-wrap:anywhere}
-.repeat-foods{border:1px solid #cdddb6;background:#f8fbf3}.repeat-foods>p{margin:12px 0}.repeat-food{border-top:1px solid var(--line);padding:4px 0 12px}.repeat-food .food-row{border:0}.repeat-record{margin-left:0;font-size:14px}.repeat-more{background:transparent}.repeat-more .repeat-food:first-of-type{margin-top:12px}
+.repeat-foods{border:1px solid #cdddb6;background:#f8fbf3}.repeat-foods[hidden]{display:none}.repeat-foods>summary{font-weight:700;cursor:pointer}.repeat-foods>p{margin:12px 0}.repeat-food{border-top:1px solid var(--line);padding:4px 0 12px}.repeat-food .food-row{border:0}.repeat-record{margin-left:0;font-size:14px}.repeat-more{background:transparent}.repeat-more .repeat-food:first-of-type{margin-top:12px}
 @media(max-width:380px){#triage-dialog.choking-help{padding:16px}#triage-dialog.choking-help .modal-actions{top:-16px}}
 
 .report-context{margin:12px 0;font-size:14px;line-height:1.5}
@@ -66,3 +66,10 @@ body{background:#f8f5ed}.layout{display:block;max-width:600px;padding:20px 12px;
 .choking-unconscious {scroll-margin-top:72px}
 
 .patient-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.patient-card-actions>button{min-width:0;max-width:100%;white-space:normal}.patient-card-actions>.danger-link{color:#912c38}
+
+/* Diary actions and the full history share one screen with the weekly summary. */
+#screen .diary-actions {display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+#screen .diary-actions button {font-size:16px;line-height:1.35;min-width:0;min-height:46px}
+#diary-entries {margin-top:26px}
+#diary-entries-title {margin:0 0 14px}
+body.family-large-text #screen .diary-actions {grid-template-columns:1fr}

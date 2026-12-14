@@ -22,13 +22,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  assert p.evaluate('DiaryStore.read()')==original;c.close()
  # Optimistic concurrency: second tab cannot overwrite first tab; unsaved changes can be recovered.
  c=b.new_context(accept_downloads=True);p=c.new_page();ready(p);q=c.new_page();ready(q)
- p.evaluate("p.name='First tab';render('today')");p.wait_for_function('!pendingWrites')
- q.evaluate("p.name='Second tab';render('today')");q.wait_for_selector('#storage-error:not([hidden])');assert 'другой вкладке' in q.locator('#storage-error').inner_text();q.evaluate("render('profile')");assert q.locator('[name=name]').is_disabled()
+ p.evaluate("p.name='First tab';render('diary')");p.wait_for_function('!pendingWrites')
+ q.evaluate("p.name='Second tab';render('diary')");q.wait_for_selector('#storage-error:not([hidden])');assert 'другой вкладке' in q.locator('#storage-error').inner_text();q.evaluate("render('profile')");assert q.locator('[name=name]').is_disabled()
  assert backup(q,Path(tmp)/'conflict.json')['patients'][0]['name']=='Second tab'
  q.on('dialog',lambda d:d.accept());q.reload();q.wait_for_function('!loading');assert q.evaluate('p.name')=='First tab';c.close()
  # Quota failure: editing stops, recovery keeps the unsaved change, disk keeps earlier version.
  c=b.new_context(accept_downloads=True);p=c.new_page();ready(p);p.on('dialog',lambda d:d.accept())
- p.evaluate("DiaryStore.write=async()=>{throw new Error('QuotaExceededError')};p.name='Unsaved name';render('today')")
+ p.evaluate("DiaryStore.write=async()=>{throw new Error('QuotaExceededError')};p.name='Unsaved name';render('diary')")
  p.wait_for_selector('#storage-error:not([hidden])');assert 'QuotaExceededError' in p.locator('#storage-error').inner_text();assert backup(p,Path(tmp)/'quota.json')['patients'][0]['name']=='Unsaved name'
  p.reload();p.wait_for_function('!loading');assert p.evaluate('p.name')=='Новый пациент';c.close()
  # A photo finishing after a patient switch must never attach to the new profile.

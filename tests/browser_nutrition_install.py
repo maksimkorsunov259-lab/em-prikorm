@@ -10,7 +10,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  p.locator('[data-iron-group=Овощи] summary').click();p.locator('[data-food=spinach]').click();assert 'ограниченной усвояемостью' in p.locator('#screen').inner_text()
  p.evaluate("render('observation')");p.get_by_text('Поддержание употребления продуктов в рационе',exact=True).click();text=p.locator('#screen').inner_text();assert 'не реже одного раза в неделю' in text and 'гарантирующая профилактику аллергии, неизвестна' in text
  # Reminders never recommend repeating a product restricted by an individual plan.
- p.evaluate("p.dob=before(240);Object.keys(p.risks).forEach(k=>p.risks[k]='no');p.meals=[{id:crypto.randomUUID(),date:before(8),time:'12:00',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),kind:'eaten',foodIds:['peanut'],unknown:false,dish:'',amount:'',texture:'',result:'none',note:''}];render('today')")
+ p.evaluate("p.dob=before(240);Object.keys(p.risks).forEach(k=>p.risks[k]='no');p.meals=[{id:crypto.randomUUID(),date:before(8),time:'12:00',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),kind:'eaten',foodIds:['peanut'],unknown:false,dish:'',amount:'',texture:'',result:'none',note:''}];render('diary')")
  assert p.evaluate("reminderAllowed('peanut')");p.evaluate("p.doctorFoods=[{foodId:'peanut',status:'individual',note:'По индивидуальному плану'}]");assert not p.evaluate("reminderAllowed('peanut')")
  p.evaluate("p.doctorFoods=[];p.risks.eggAllergy='yes'");assert not p.evaluate("reminderAllowed('peanut')")
  p.evaluate("p.risks.eggAllergy='no';p.meals[0].result='pending'");assert not p.evaluate("reminderAllowed('peanut')")

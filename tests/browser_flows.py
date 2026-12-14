@@ -23,12 +23,21 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  p.locator('[data-action=close-triage]').click();p.locator('[name=codes][value=breathing]').uncheck();p.locator('[name=codes][value=repeatVomit]').check();p.locator('[name=onset]').select_option('h2_4');assert 'срочная медицинская оценка' in p.locator('#triage-body').inner_text();p.locator('[data-action=close-triage]').click()
  p.locator('[name=codes][value=repeatVomit]').uncheck();p.locator('[name=codes][value=local]').check();p.locator('[name=date]').fill(p.evaluate('TODAY'));p.locator('[name=mealId]').select_option(meal_id);p.locator('#symptom-photo').set_input_files(str(ROOT/'assets/image-9bfbd99af1d3.png'));p.wait_for_function('!photoReading&&!!photoDraft');p.locator('#symptom-form [type=submit]').click();saved(p)
  p.reload();saved(p);assert p.evaluate('p.symptoms.length')==1;assert p.evaluate('p.symptoms[0].photo.startsWith("data:image/png")')
- go(p,'today')
+ assert p.evaluate('view')=='diary'
+ assert p.locator('.nav button').all_text_contents()==['Дневник','Продукты','Аллергены','Памятка']
+ assert p.locator('.nav [aria-current=page]').get_attribute('data-go')=='diary'
+ assert p.locator('#screen [data-go=report]').count()==1
+ assert p.locator('#screen [data-go=readiness], #screen .hero, #screen .mini, #screen .repeat-foods').count()==0
+ assert p.locator('#screen .group-tags').count()==1
+ assert p.locator('#screen').get_by_text('Недавно в дневнике',exact=True).count()==1
  days=p.locator('.family-calendar-day')
  assert days.count()==7 and days.last.get_attribute('data-status')=='symptom'
  days.nth(5).click()
  assert days.nth(5).get_attribute('aria-pressed')=='true' and 'нет записи' in p.locator('#day-detail').inner_text()
- go(p,'readiness');p.locator('[data-ready=head]').check();saved(p);go(p,'observation');p.locator('#observation-mode').check();saved(p)
+ p.locator('[data-all-entries]').click()
+ assert p.evaluate("document.activeElement.id==='diary-entries-title'")
+ assert p.locator('#diary-entries .entry').count()==2
+ p.locator('.nav [data-go=more]').click();p.locator('#screen [data-go=readiness]').click();p.locator('[data-ready=head]').check();saved(p);go(p,'observation');p.locator('#observation-mode').check();saved(p)
  go(p,'plan');p.locator('[name=plan]').fill('Тестовый план врача');p.locator('[name=foodId]').select_option('pistachio');p.locator('[name=doctorStatus]').select_option('avoid');p.locator('[name=doctorNote]').fill('Не предлагать до оценки врача');p.locator('[name=confirmed]').check();p.locator('#plan-form [type=submit]').click();saved(p);assert not p.evaluate("reminderAllowed('pistachio')")
  go(p,'report');p.locator('#report-questions').fill('Вопрос для врача');saved(p)
  assert p.locator('.report-photo').count()==0
