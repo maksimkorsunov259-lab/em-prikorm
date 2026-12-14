@@ -5,7 +5,7 @@ from pathlib import Path
 
 REFERENCE = Path(__file__).resolve().parents[1]
 PROJECTS = ('dyshu-diary', 'em-moloko', 'em-yaytso', 'em-prikorm', 'ne-krapiva')
-SHARED = ('family-header.css', 'family-controls.css', 'family-patients.css',
+SHARED = ('family-header.css', 'family-header.js', 'family-controls.css', 'family-patients.css',
           'family-calendar.css', 'family-calendar.js')
 
 
