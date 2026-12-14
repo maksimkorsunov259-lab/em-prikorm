@@ -23,6 +23,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  p.locator('[data-action=close-triage]').click();p.locator('[name=codes][value=breathing]').uncheck();p.locator('[name=codes][value=repeatVomit]').check();p.locator('[name=onset]').select_option('h2_4');assert 'срочная медицинская оценка' in p.locator('#triage-body').inner_text();p.locator('[data-action=close-triage]').click()
  p.locator('[name=codes][value=repeatVomit]').uncheck();p.locator('[name=codes][value=local]').check();p.locator('[name=date]').fill(p.evaluate('TODAY'));p.locator('[name=mealId]').select_option(meal_id);p.locator('#symptom-photo').set_input_files(str(ROOT/'assets/image-9bfbd99af1d3.png'));p.wait_for_function('!photoReading&&!!photoDraft');p.locator('#symptom-form [type=submit]').click();saved(p)
  p.reload();saved(p);assert p.evaluate('p.symptoms.length')==1;assert p.evaluate('p.symptoms[0].photo.startsWith("data:image/png")')
+ go(p,'today')
+ days=p.locator('.family-calendar-day')
+ assert days.count()==7 and days.last.get_attribute('data-status')=='symptom'
+ days.nth(5).click()
+ assert days.nth(5).get_attribute('aria-pressed')=='true' and 'нет записи' in p.locator('#day-detail').inner_text()
  go(p,'readiness');p.locator('[data-ready=head]').check();saved(p);go(p,'observation');p.locator('#observation-mode').check();saved(p)
  go(p,'plan');p.locator('[name=plan]').fill('Тестовый план врача');p.locator('[name=foodId]').select_option('pistachio');p.locator('[name=doctorStatus]').select_option('avoid');p.locator('[name=doctorNote]').fill('Не предлагать до оценки врача');p.locator('[name=confirmed]').check();p.locator('#plan-form [type=submit]').click();saved(p);assert not p.evaluate("reminderAllowed('pistachio')")
  go(p,'report');p.locator('#report-questions').fill('Вопрос для врача');saved(p)
@@ -30,8 +35,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  report=p.locator('#report-body').inner_html();assert 'Вопрос для врача' in report;assert '<img class="report-photo"' not in report;assert 'Учеб' not in report;assert not p.locator('[data-action=download-report]').count()
  p.locator('#include-photos').check();assert p.locator('.report-photo').count()==1
  p.pdf(path=str(Path(tmp)/'report.pdf'),format='A4');assert (Path(tmp)/'report.pdf').stat().st_size>1000
- go(p,'patients');p.locator('[data-go=newPatient]').click();profile(p,'Тестовая Лиза',dob);assert p.evaluate('p.meals.length')==0;assert p.evaluate('p.symptoms.length')==0
- go(p,'patients');p.locator('[data-patient="0"]').click();saved(p);assert p.evaluate('p.meals.length')==1;assert p.evaluate('p.ready.head&&p.observationMode')
+ go(p,'patients');p.locator('dialog.family-patients-dialog').get_by_role('button',name='Добавить пациента',exact=True).click();profile(p,'Тестовая Лиза',dob);assert p.evaluate('p.meals.length')==0;assert p.evaluate('p.symptoms.length')==0
+ go(p,'patients');p.locator('dialog.family-patients-dialog article').nth(0).get_by_role('button',name='Выбрать',exact=True).click();saved(p);assert p.evaluate('p.meals.length')==1;assert p.evaluate('p.ready.head&&p.observationMode')
  go(p,'settings')
  with p.expect_download() as d:p.locator('[data-runtime=export]').click()
  backup=Path(tmp)/'backup.json';d.value.save_as(backup);data=json.loads(backup.read_text());assert len(data['patients'])==2
@@ -49,7 +54,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  for width in [320,390,768,1440]:
   p.set_viewport_size({'width':width,'height':900})
   for view in p.evaluate("Object.keys(screens).filter(v=>!['about','help'].includes(v))"):
-   go(p,view);assert p.evaluate('view')==view;assert p.evaluate('Array.from(document.querySelectorAll("[data-go]")).every(b=>Object.hasOwn(screens,b.dataset.go))');assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(width,view);assert p.locator('#author-slot img').count()==2
+   go(p,view);assert p.evaluate('view')==view
+   # The patient list and its return action open a dialog over the current screen.
+   assert p.evaluate('''Array.from(document.querySelectorAll("[data-go]")).every(b=>Object.hasOwn(screens,b.dataset.go)||["patients","patients-return"].includes(b.dataset.go))'''),(width,view)
+   assert not p.evaluate('document.documentElement.scrollWidth>innerWidth'),(width,view)
+   assert p.locator('#author-slot img').count()==2
  go(p,'foods');assert p.locator('.food-row').count()==188;go(p,'allergens');assert p.locator('.allergen-group').count()==13
  # Readiness and entire app shell survive offline reload, including catalogue.
  p.evaluate('dirty=false');p.wait_for_function('offlineReady');c.set_offline(True);p.reload();saved(p);go(p,'foods');p.wait_for_function('Array.from(document.querySelectorAll(".food-art")).every(i=>i.complete&&i.naturalWidth>0)');assert p.locator('.food-row').count()==188

@@ -23,7 +23,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  p.evaluate("render('settings')")
  with p.expect_download() as d:p.locator('[data-runtime=export]').click()
  backup=Path(tmp)/'backup.json';d.value.save_as(backup);data=json.loads(backup.read_text());assert data['patients'][0]['risks']['milkAllergy']=='yes';assert data['patients'][0]['meals'][0]['note']=='Сохранить запись'
- p.evaluate("render('patients')");p.locator('[data-patient="1"]').click();saved(p);assert p.evaluate('p.risks.milkAllergy')=='unknown';assert p.evaluate('p.meals.length')==0
+ p.evaluate("render('patients')");p.locator('dialog.family-patients-dialog article').nth(1).get_by_role('button',name='Выбрать',exact=True).click();saved(p);assert p.evaluate('p.risks.milkAllergy')=='unknown';assert p.evaluate('p.meals.length')==0
  p.evaluate("render('allergens')");assert 'Сведения профиля не уточнены' in p.locator('[data-allergen-group=egg] summary').inner_text();assert 'Перед введением' not in p.locator('[data-allergen-group=egg] summary').inner_text()
  for group,ids in {'shellfish':['shrimp','crab','crayfish','langoustine','lobster'],'molluscs':['squid','mussels','oysters','roman-snail'],'tree-nuts':['brazil-nut']}.items():
   g=p.locator('[data-allergen-group='+group+']');g.locator('summary').click()

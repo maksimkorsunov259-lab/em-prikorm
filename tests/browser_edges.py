@@ -35,7 +35,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
  c=b.new_context();p=c.new_page();ready(p);p.on('dialog',lambda d:d.accept())
  p.evaluate("profiles.push(PrikormModel.patient('Second'));render('symptom');readImage=()=>new Promise(resolve=>window.finishPhoto=resolve);void 0")
  p.locator('#symptom-photo').set_input_files(str(ROOT/'assets/image-9bfbd99af1d3.png'));p.wait_for_function('photoReading');assert p.locator('#symptom-form [type=submit]').is_disabled()
- p.evaluate("dirty=false;render('patients')");p.locator('[data-patient="1"]').click();p.evaluate("render('symptom');finishPhoto('data:image/png;base64,iVBORw0KGgo=')");p.wait_for_function('!photoReading');assert p.evaluate('photoDraft') is None;assert p.locator('#photo-preview img').count()==0
+ p.evaluate("dirty=false;render('patients')");p.locator('dialog.family-patients-dialog article').nth(1).get_by_role('button',name='Выбрать',exact=True).click();p.evaluate("render('symptom');finishPhoto('data:image/png;base64,iVBORw0KGgo=')");p.wait_for_function('!photoReading');assert p.evaluate('photoDraft') is None;assert p.locator('#photo-preview img').count()==0
  # Cache activation deletes only this application's old versions.
  p.evaluate("Promise.all([caches.open('em-moloko:foreign-test'),caches.open('em-yaytso:foreign-test'),caches.open('dyshu-diary:foreign-test')])")
  p.wait_for_function('offlineReady');assert p.evaluate("caches.keys().then(keys=>['em-moloko:foreign-test','em-yaytso:foreign-test','dyshu-diary:foreign-test'].every(k=>keys.includes(k)))")
