@@ -73,3 +73,8 @@ body{background:#f8f5ed}.layout{display:block;max-width:600px;padding:20px 12px;
 #diary-entries {margin-top:26px}
 #diary-entries-title {margin:0 0 14px}
 body.family-large-text #screen .diary-actions {grid-template-columns:1fr}
+
+/* Keep two-part headings legible with wider system fonts on narrow phones. */
+@media screen and (max-width:359px){
+  .layout #screen > h1:has(br){font-size:clamp(22px,7vw,25px)}
+}

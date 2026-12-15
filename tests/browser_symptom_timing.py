@@ -26,7 +26,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  for key,label in OPTIONS:
   assert p.evaluate("k=>triage(['breathing'],k)",key)=='emergency'
   assert p.evaluate("k=>triage(['hives','repeatVomit'],k)",key)=='emergency'
- for width in [320,390,1440]:
+ for width in [320,351,360,390,1440]:
   p.set_viewport_size({'width':width,'height':900})
   for view,headline in [('diary','Дневник'),('foods','Знакомство без гонки.<br>По плану.'),('plan','План — от врача.<br>Наблюдение — от вас.')]:
    p.evaluate('(v)=>render(v)',view);h=p.locator('#screen h1');assert h.inner_html()==headline
