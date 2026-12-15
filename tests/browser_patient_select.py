@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright,expect
 APP=Path(__file__).resolve().parents[1].name
 EGG=APP=='em-yaytso';current='state' if EGG else 'p';namefield='patientName' if EGG else 'name'
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});page=c.new_page();errors=[];accept=[False];prompts=[]
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});page=c.new_page();errors=[];accept=[False];prompts=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  def dialog(d):prompts.append(d.message);d.accept() if accept[0] else d.dismiss()
  page.on('dialog',dialog);page.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/'+APP+'/'));page.wait_for_function('!loading&&!pendingWrites')

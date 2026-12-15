@@ -3,7 +3,7 @@ import os,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/em-prikorm/'));page.wait_for_function('!loading&&!pendingWrites')
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':844});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(os.environ.get('APP_URL','http://127.0.0.1:8055/em-prikorm/'));page.wait_for_function('!loading&&!pendingWrites')
  page.evaluate("""()=>{const now=new Date().toISOString(),row=(id,foodIds,kind='eaten',unknown=false)=>({id,date:TODAY,time:'00:00',createdAt:now,updatedAt:now,kind,foodIds,unknown,dish:'Блюдо <тест>',amount:'немного',texture:'мягкая',result:kind==='eaten'?'none':'unknown',note:''});p.risks.peanutReaction='yes';p.risks.peanutAllergy='unknown';p.meals=[row('fish',['cod','atlantic-salmon']),row('roe',['fish-roe']),row('nuts',['almond','walnut']),row('refused',['egg'],'refused'),row('legacy',['peanut'],'offered'),row('unknown',[],'eaten',true),row('mustard',['mustard'])];render('report');}""")
  page.wait_for_function('!pendingWrites');assert not page.evaluate('storageFailed')
  labels=page.locator('.report-context dt').all_text_contents();assert labels==['Тяжёлый атопический дерматит','Установленная аллергия на яйцо','Установленная аллергия на белки коровьего молока','Установленная аллергия на арахис','Индивидуальные особенности'];assert page.locator('.report-context dd').nth(3).inner_text()=='не уточнено';assert 'В анамнезе отмечена реакция на арахис' in page.locator('#report-body').inner_text()
@@ -13,7 +13,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  assert page.locator('[data-report-allergen=fishRoe] .report-foods').count()==1;assert page.locator('[data-report-allergen=tree-nuts] .report-foods').count()==1
  assert '1 записей об употреблении с неуточнённым составом' in page.locator('#report-body').inner_text()
  for width in [320,390,1440]:
-  page.set_viewport_size({'width':width,'height':900});assert not page.evaluate('document.documentElement.scrollWidth>innerWidth');page.screenshot(path='/tmp/report-summary-'+str(width)+'.png',full_page=True)
+  page.set_viewport_size({'width':width,'height':900});assert not page.evaluate('document.documentElement.scrollWidth>innerWidth');page.screenshot(path=f'{tempfile.gettempdir()}/report-summary-'+str(width)+'.png',full_page=True)
  page.evaluate('window.print=()=>{window.printCalled=true}');page.locator('[data-action=print-report]').click();assert page.evaluate('window.printCalled')
  page.emulate_media(media='print');expect(page.locator('#report-body')).to_be_visible();assert page.locator('.report-context dt').count()==5;page.pdf(path=str(Path(tmp)/'report.pdf'));assert (Path(tmp)/'report.pdf').stat().st_size>1000;page.emulate_media(media='screen')
  assert not page.locator('[data-action=download-report]').count()

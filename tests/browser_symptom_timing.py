@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 OPTIONS=[('m0_15','Во время еды или в первые 15 минут'),('m15_60','Через 15–60 минут'),('h1_2','Через 1–2 часа'),('h2_4','Через 2–4 часа'),('h4_8','Через 4–8 часов'),('h8_24','Через 8–24 часа'),('d1_3','Через 1–3 дня'),('after3d','Позже чем через 3 дня'),('unknown','Не могу определить время'),('unrelated','Не связываю симптом с приёмом пищи')]
 with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept());p.goto(os.environ.get('APP_URL','http://127.0.0.1:8056/em-prikorm/'))
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept());p.goto(os.environ.get('APP_URL','http://127.0.0.1:8056/em-prikorm/'))
  def saved():p.wait_for_function('!loading&&!pendingWrites');assert not p.evaluate('storageFailed')
  saved()
  for key,label in OPTIONS:

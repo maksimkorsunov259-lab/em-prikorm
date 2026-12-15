@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SPEC=CLINICAL_SPEC, VERSION='1.0.48';let TODAY=PrikormModel.localDate();
+const SPEC=CLINICAL_SPEC, VERSION='1.0.49';let TODAY=PrikormModel.localDate();
 const rules=new Map(SPEC.rules.map(r=>[r.id,r]));
 const foods=FOOD_CATALOG;
 const availableFoods=foods.filter(f=>!f.retired);
@@ -29,7 +29,6 @@ let profiles=[],active=0,p,view='diary',catalogFilter='all',catalogGroup='all',s
 function hasSymptoms(m){return p.symptoms.some(s=>s.mealId===m.id);}
 function eaten(){return p.meals.filter(m=>m.kind==='eaten');}
 function knownAllergens(m){return [...new Set(m.foodIds.flatMap(id=>food(id)?.allergens||[]))];}
-function seenAllergens(){return new Set(eaten().flatMap(knownAllergens));}
 function allergenContext(a){
  const names={severeEczema:'тяжёлый атопический дерматит',eggAllergy:'установленная аллергия на яйцо',milkAllergy:'установленная аллергия на белки коровьего молока',peanutAllergy:'установленная аллергия на арахис',peanutReaction:'предыдущая реакция на арахис',complex:'особенности здоровья, требующие индивидуального плана'};
  const keys=a==='peanut'?['severeEczema','eggAllergy','peanutAllergy','peanutReaction','complex']:(a==='egg'?['eggAllergy']:a==='milk'?['milkAllergy']:[]);
@@ -152,7 +151,6 @@ function applyIcon(){$$('[data-app-icon]').forEach(img=>{img.hidden=false;img.sr
 function render(next=view){clearTimeout(toastTimer);$('#toast').hidden=true;view=Object.hasOwn(screens,next)?next:'diary';rememberNavigation(view,p.id);const tab=({meal:'diary',symptom:'diary',food:'foods',readiness:'more',safe:'more',nutrition:'more',sources:'more',observation:'more',settings:'more',plan:'more',report:'diary',profile:'more',patients:'more',help:'more',about:'more'})[view]||view;$$('.nav button').forEach(b=>{if(b.dataset.go===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});renderPatientSelect();$('#screen').innerHTML=screens[view]();$('#author-slot').replaceChildren($('#author-template').content.cloneNode(true));applyIcon();bind();dirty=false;const h=$('#screen h1');h?.focus({preventScroll:true});if(window.innerWidth<=760)$('#app-start').scrollIntoView({block:'start'});else window.scrollTo({top:0});}
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,5000);}
 function download(name,text,type='text/plain;charset=utf-8'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function validDate(d){try{PrikormModel.date(d);return true;}catch{return false;}}
 function chokingHelpContent(location='readiness'){
  const source=SPEC.sources.find(source=>source.id==='S21');
  const unconsciousId='choking-unconscious-'+location;

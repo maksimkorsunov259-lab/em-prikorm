@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright,expect
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(os.environ.get('APP_URL','http://127.0.0.1:8056/em-prikorm/'));p.wait_for_function('!loading&&!pendingWrites');p.evaluate("render('foods')");p.locator('[data-filter=iron]').click()
  expected=p.evaluate('availableFoods.filter(f=>f.iron).map(f=>f.id).sort()')
  assert p.locator('#food-list [data-food]').evaluate_all('(els)=>els.map(e=>e.dataset.food).sort()')==expected
